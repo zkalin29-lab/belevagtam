@@ -1,0 +1,20 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Előadói nézet</title><link rel="stylesheet" href="betuk.css"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#17120e;color:#f3eee4;font:400 18px/1.5 Plex,sans-serif;display:grid;grid-template-rows:auto 1fr auto;gap:0}
+header,footer{display:flex;gap:18px;align-items:center;padding:14px 26px;background:#2a231c;flex-wrap:wrap}#ora{font:600 44px/1 Plex;font-variant-numeric:tabular-nums}#terv{font-size:18px}.keso{color:#ffb52e}
+button{min-height:52px;padding:0 22px;border:0;border-radius:5px;background:#ffb52e;color:#17120e;font:600 18px Plex;cursor:pointer}button.halk{background:#4a3f34;color:#fff}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{padding:26px;max-width:1000px}h1{font-size:30px;line-height:1.2;margin:0 0 .6em}#jegyzet{font-size:clamp(22px,2.5vw,32px);line-height:1.5;margin:0}#kov{margin:1.6em 0 0;color:#cbbfae}
+.jobbra{margin-left:auto}@media print{body{background:#fff;color:#000}}</style></head><body>
+<header><span id="ora">0:00</span><button id="start">Óra indul</button><button id="nulla" class="halk">Nullázás</button><span id="terv"></span></header>
+<main><h1 id="cim">Nyisd meg mellette a diákat.</h1><p id="jegyzet"></p><p id="kov"></p></main>
+<footer><button class="halk" id="vissza">‹ Vissza</button><button id="elore">Tovább ›</button><button class="halk" id="zar" hidden>Élő bemutató bezárása</button><span id="hol" class="jobbra"></span></footer>
+<script>
+const $=s=>document.querySelector(s),v=new BroadcastChannel('eloadas');let D=[],itt=0,t0=null,telt=0
+const mp=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),most=()=>telt+(t0?(Date.now()-t0)/1000:0)
+function rajz(){if(!D.length)return;const d=D[itt];$('#cim').textContent=d.cim;$('#jegyzet').textContent=d.jegyzet;$('#kov').textContent=D[itt+1]?'Következik: '+D[itt+1].cim:'Ez az utolsó dia.';$('#hol').textContent=(itt+1)+' / '+D.length;ido()}
+function ido(){const s=most(),veg=D.slice(0,itt+1).reduce((a,d)=>a+d.perc*60,0);$('#ora').textContent=mp(s);const k=s-veg;$('#terv').textContent=D.length?(k>0?`${mp(k)} csúszás ezen a dián`:`Eddig a diáig legfeljebb ${mp(veg)}, összesen ${mp(D.reduce((a,d)=>a+d.perc*60,0))}`):'';$('#terv').className=k>0?'keso':''}
+fetch('index.html').then(r=>r.text()).then(h=>{D=[...new DOMParser().parseFromString(h,'text/html').querySelectorAll('.dia')].map(d=>({cim:d.dataset.cim,perc:+d.dataset.perc,jegyzet:d.querySelector('aside').textContent}));rajz();v.postMessage({ki:1})})
+v.onmessage=({data})=>{if(data.itt!=null){itt=data.itt;$('#zar').hidden=!data.elo;rajz()}}
+$('#elore').onclick=()=>v.postMessage({lep:1});$('#vissza').onclick=()=>v.postMessage({lep:-1});$('#zar').onclick=()=>v.postMessage({zar:1})
+$('#start').onclick=()=>{if(t0){telt=most();t0=null}else t0=Date.now();$('#start').textContent=t0?'Szünet':'Óra indul'};$('#nulla').onclick=()=>{telt=0;if(t0)t0=Date.now();ido()};setInterval(ido,500)
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown'].includes(e.key))v.postMessage({lep:1});if(['ArrowLeft','PageUp'].includes(e.key))v.postMessage({lep:-1})})
+</script></body></html>

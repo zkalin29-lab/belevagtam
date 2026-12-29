@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 400" preserveAspectRatio="none">
+  <!-- Jū Atlas: the hand-wiped sky band behind the vertical kanji (a mask; the colour comes from
+       CSS). Straight at the top; lower down the sides start to waver, then dry streaks open up
+       along the brush and it ends in a ragged tail. -->
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset=".26" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff"/><stop offset=".56" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".66" stop-color="#fff"/><stop offset=".8" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="m1"><rect x="-20" y="-20" width="140" height="440" fill="url(#g1)"/></mask>
+    <mask id="m2"><rect x="-20" y="-20" width="140" height="440" fill="url(#g2)"/></mask>
+    <mask id="m3"><rect x="-20" y="-20" width="140" height="440" fill="url(#g3)"/></mask>
+    <filter id="wave" x="-30%" y="-5%" width="160%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09 0.008" numOctaves="3" seed="11"/>
+      <feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="dry" x="-30%" y="-5%" width="160%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09 0.008" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.5 0.012" numOctaves="2" seed="4" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -6 3.9" result="streaks"/>
+      <feComposite in="d" in2="streaks" operator="in"/>
+    </filter>
+    <path id="band" d="M6 2 H94 V130 C 96 200, 92 270, 95 315 C 97 345, 90 365, 86 396 C 74 368, 62 390, 50 366 C 38 394, 26 356, 14 388 C 8 345, 4 290, 5 230 C 6 180, 6 150, 6 130 Z"/>
+  </defs>
+  <use href="#band" fill="#fff" mask="url(#m1)"/>
+  <g mask="url(#m2)"><use href="#band" fill="#fff" filter="url(#wave)"/></g>
+  <g mask="url(#m3)"><use href="#band" fill="#fff" filter="url(#dry)"/></g>
+</svg>

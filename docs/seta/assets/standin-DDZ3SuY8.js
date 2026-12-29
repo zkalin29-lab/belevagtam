@@ -1,0 +1,1 @@
+import{createAmstaff as t}from"./amstaff-BlFrbKvP.js";import"./index-BSOkFwCF.js";import"./area-Ds1nQvTw.js";import"./ui-C7-oKjiK.js";const i=()=>t({coat:15854814,shade:14538178,white:16184040,nose:1511695,iris:2759184});export{i as createStandin};

@@ -1,0 +1,55 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kutyaműhely</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="../betuk.css"><script src="../qr.js"></script>
+<style>
+:root{--piros:#ee4420;--kek:#0f3399;--krem:#f6ead6;--tinta:#17120e}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--piros);color:var(--krem);font:500 18px/1.4 Seta,"Arial Narrow",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 400px;overflow:hidden}
+#szinpad{position:relative;overflow:hidden;min-height:0}
+#nagy{position:absolute;left:0;right:0;top:9%;text-align:center;font-weight:800;font-stretch:75%;line-height:.8;letter-spacing:-.02em;color:var(--krem);white-space:nowrap;margin:0;pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+#pult{background:var(--krem);color:var(--tinta);padding:28px 28px 24px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+label,legend{display:block;font-size:16px;font-weight:650;margin:0 0 8px;padding:0}fieldset{border:0;padding:0;margin:0;min-width:0}
+input[type=text]{width:100%;font:800 40px/1 Seta;font-stretch:75%;padding:10px 12px;border:2px solid var(--tinta);border-radius:6px;background:#fff;color:var(--tinta)}
+.sor{display:flex;flex-wrap:wrap;gap:8px}
+.sor label{margin:0;cursor:pointer;position:relative}.sor input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.sor span{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid #17120e40;border-radius:6px;font-weight:600}
+.sor i{width:20px;height:20px;border-radius:50%;border:1px solid #0004}
+.sor input:checked+span{border-color:var(--kek);background:var(--kek);color:#fff}
+.sor input:focus-visible+span,button:focus-visible,a:focus-visible,input[type=text]:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--piros);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--kek);height:32px;margin:0}
+#cm{font-variant-numeric:tabular-nums}
+#indul{margin-top:auto;border:0;border-radius:6px;background:var(--kek);color:#fff;font:750 24px/1 Seta;padding:20px;cursor:pointer;text-decoration:none;text-align:center}#indul:hover{background:#0a2676}
+#haza{display:flex;gap:14px;align-items:center}#haza p{margin:0;font-size:16px}#qr{width:112px;height:112px;background:#fff;flex:none}#qr svg{display:block;width:100%;height:100%}
+#tolt{position:absolute;left:24px;bottom:20px;font-size:16px;margin:0}
+@media(max-width:860px){body{grid-template-columns:1fr;grid-template-rows:42vh auto;overflow:auto;height:auto}#pult{overflow:visible}#haza{display:none}}
+@media(max-height:760px) and (min-width:861px){#pult{gap:13px;padding:18px 24px}input[type=text]{font-size:30px}#qr{width:88px;height:88px}#indul{padding:15px}.sor span{min-height:38px;padding:0 10px}}
+</style></head><body>
+<main id="szinpad"><p id="nagy" aria-hidden="true"></p><canvas id="kutya" aria-label="A készülő kutya, húzással forgatható"></canvas><p id="tolt" role="status">Jön a kutya…</p></main>
+<form id="pult" autocomplete="off">
+<div><label for="nev">Hogy hívják?</label><input id="nev" type="text" maxlength="14" value="Buksi" spellcheck="false"></div>
+<fieldset><legend>Fajta</legend><div class="sor" id="fajta"></div></fieldset>
+<fieldset><legend>Bunda</legend><div class="sor" id="szin"></div></fieldset>
+<div><label for="meret">Marmagasság: <span id="cm"></span></label><input id="meret" type="range" min="15" max="90"></div>
+<div id="haza"><div id="qr"></div><p>Telefonnal beolvasva a gazdi hazaviszi a kutyáját.</p></div>
+<a id="indul" href="#">Indul a séta</a>
+</form>
+<script type="module">
+const F={dachshund:{nev:'Tacskó',cm:23,min:15,max:40,szin:{red:['Vörös','#a5502a'],blacktan:['Fekete-cser','#2a211d'],choc:['Csoki','#4f2f22'],cream:['Krém','#e0c49a'],black:['Fekete','#1c1a1a'],golden:['Arany','#cf9448'],default:['Foltos barna','#6b4430']}},
+amstaff:{nev:'Amstaff',cm:45,min:30,max:60,szin:{default:['Vörösbarna','#8f4f2b'],sand:['Homok','#c8935c']}},
+komondor:{nev:'Komondor',cm:75,min:50,max:95,szin:{'white-cords':['Fehér zsinóros','#f4eee0']}}}
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),S={fajta:F[q.get('fajta')]?q.get('fajta'):'dachshund'}
+S.szin=F[S.fajta].szin[q.get('szin')]?q.get('szin'):Object.keys(F[S.fajta].szin)[0];S.cm=+q.get('cm')||F[S.fajta].cm;if(q.get('nev'))$('#nev').value=q.get('nev').slice(0,14)
+let szinpad=null
+const valaszt=(hol,nev,lista,most,uj)=>{hol.replaceChildren(...Object.entries(lista).map(([k,v])=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');i.type='radio';i.name=nev;i.value=k;i.checked=k===most
+ if(Array.isArray(v)){const p=document.createElement('i');p.style.background=v[1];s.append(p,v[0])}else s.append(v.nev);i.onchange=()=>uj(k);l.append(i,s);return l}))}
+const cim=()=>new URL('./?'+new URLSearchParams({nev:$('#nev').value.trim()||'Buksi',fajta:S.fajta,szin:S.szin,cm:S.cm,lang:'hu',season:'summer'}),location.href).href
+function nagynev(){const e=$('#nagy'),n=$('#nev').value.trim()||'Buksi';e.textContent=n;e.style.fontSize='100px';const w=$('#szinpad').clientWidth,h=$('#szinpad').clientHeight,r=document.createRange();r.selectNodeContents(e);e.style.fontSize=Math.min(h*.5,100*w*.9/r.getBoundingClientRect().width)+'px'}
+function frissit(){nagynev();$('#cm').textContent=S.cm+' cm';const u=cim();$('#indul').href=u;const c=qrcode(0,'M');c.addData(unescape(encodeURIComponent(u)));c.make();$('#qr').innerHTML=c.createSvgTag({cellSize:4,margin:8,scalable:true})}
+async function kutya(){$('#tolt').textContent='Jön a kutya…';try{await szinpad?.show({body:S.fajta,coat:S.szin,cm:S.cm});$('#tolt').textContent=''}catch(e){console.error(e);$('#tolt').textContent='Az előnézet most nem jött be, de a séta ettől még indulhat.'}}
+function csuszka(){const m=$('#meret'),f=F[S.fajta];m.min=f.min;m.max=f.max;m.value=S.cm}
+function szinek(){valaszt($('#szin'),'szin',F[S.fajta].szin,S.szin,k=>{S.szin=k;frissit();kutya()})}
+valaszt($('#fajta'),'fajta',F,S.fajta,k=>{S.fajta=k;S.szin=Object.keys(F[k].szin)[0];S.cm=F[k].cm;csuszka();szinek();frissit();kutya()})
+szinek();csuszka();$('#nev').oninput=frissit;$('#meret').oninput=e=>{S.cm=+e.target.value;frissit();szinpad?.size(S.fajta,S.cm)};$('#pult').onsubmit=e=>{e.preventDefault();location.href=cim()}
+addEventListener('resize',nagynev);frissit();document.fonts.ready.then(nagynev)
+import('./muhely/dog.mjs').then(m=>{szinpad=m.stage($('#kutya'));window.szinpad=szinpad;kutya()}).catch(e=>{console.error(e);$('#tolt').textContent='Az előnézethez WebGL kell, de a séta ettől még indulhat.'})
+</script></body></html>

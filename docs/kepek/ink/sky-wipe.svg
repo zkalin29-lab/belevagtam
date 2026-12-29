@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+  <!-- Jū Atlas: the hand-wiped sky along the top of the home hero (a mask; the colour comes from
+       CSS). Full at the left, wiped off to the right before the middle; the lower edge is ragged and
+       streaky, as the printer's cloth leaves it. -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".3" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity=".45"/>
+      <stop offset=".7" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="m"><rect x="0" y="-10" width="1000" height="120" fill="url(#fade)"/></mask>
+    <filter id="wipe" x="-5%" y="-30%" width="110%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.3" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.01 0.45" numOctaves="2" seed="3" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -5 3.6" result="streaks"/>
+      <feComposite in="d" in2="streaks" operator="in"/>
+    </filter>
+  </defs>
+  <g mask="url(#m)"><path filter="url(#wipe)" fill="#fff" d="M0 0 H1000 V40 C 800 52, 600 60, 420 70 C 300 78, 160 90, 0 94 Z"/></g>
+</svg>
