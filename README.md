@@ -19,7 +19,7 @@ Billentyűk: nyilak vagy szóköz lapoz, F teljes képernyő, P előadói nézet
 
 ## Módosítás
 
-A diák és a jegyzetek szövege: `eszkozok/diak.py`, utána `python3 eszkozok/diak.py`. A diák a Read It Later Club arculatát követik (sötét rendszer). Az előző kinézet a `regi-arculat` címkén van: `git checkout regi-arculat -- docs eszkozok`. A séta és a műhely újraépítése: `PARK=/ut/a/dachshund-park eszkozok/epit.sh`, ahol a dachshund-park a `claude/shared-start-1229` ágon áll.
+A diák és a jegyzetek szövege: `eszkozok/diak.py`, utána `python3 eszkozok/diak.py`. A diák a Read It Later Club arculatát követik (sötét rendszer). Az előző kinézet az ff5fcdc mentésben van: `git checkout ff5fcdc -- docs eszkozok`. A séta és a műhely újraépítése: `PARK=/ut/a/dachshund-park eszkozok/epit.sh`, ahol a dachshund-park a `claude/shared-start-1229` ágon áll.
 
 ## Források
 
