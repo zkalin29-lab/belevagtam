@@ -1,9 +1,10 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],diak=$$('.dia'),vonal='BroadcastChannel'in window?new BroadcastChannel('eloadas'):null
 let itt=0
+const allo=()=>matchMedia('(max-width:820px) and (orientation:portrait)').matches,mutat=(i,mind)=>diak[i].querySelectorAll('[data-lep]').forEach(l=>l.classList.toggle('be',mind))
 const hir=()=>vonal?.postMessage({itt,elo:$('#elo').classList.contains('on')})
-function dia(n,frissit=true){itt=Math.max(0,Math.min(diak.length-1,n));diak.forEach((d,i)=>{d.classList.toggle('most',i===itt);d.inert=i!==itt&&innerWidth>820});if(frissit)history.replaceState(null,'','#'+(itt+1));if(innerWidth>820)scrollTo(0,0);hir()}
+function dia(n,frissit=true){itt=Math.max(0,Math.min(diak.length-1,n));diak.forEach((d,i)=>{d.classList.toggle('most',i===itt);d.inert=i!==itt&&!allo()});if(frissit)history.replaceState(null,'','#'+(itt+1));if(!allo())scrollTo(0,0);hir()}
 // A dián belüli lépések (a napok az idővonalon) előbb jönnek, mint a következő dia.
-function lep(d){if($('#elo').classList.contains('on'))return zar();if(diak[itt].id==='ido'&&d>0&&nap<NAPOK.length-1)return napra(nap+1);if(diak[itt].id==='ido'&&d<0&&nap>0)return napra(nap-1);const n=itt+d;if(diak[n]?.id==='ido')napra(d>0?0:NAPOK.length-1);dia(n)}
+function lep(d){if($('#elo').classList.contains('on'))return zar();if(diak[itt].id==='ido'&&d>0&&nap<NAPOK.length-1)return napra(nap+1);if(diak[itt].id==='ido'&&d<0&&nap>0)return napra(nap-1);const L=[...diak[itt].querySelectorAll('[data-lep]')],k=L.filter(l=>l.classList.contains('be')).length;if(d>0&&k<L.length)return L[k].classList.add('be');if(d<0&&k)return L[k-1].classList.remove('be');const n=itt+d;if(diak[n])mutat(n,d<0);if(diak[n]?.id==='ido')napra(d>0?0:NAPOK.length-1);dia(n)}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const cs=e.target.type==='range';if(e.key==='Escape'&&$('#elo').classList.contains('on'))return zar()
  if(['PageDown'].includes(e.key)||!cs&&e.key==='ArrowRight'||e.key===' '&&!/BUTTON|A/.test(e.target.tagName)){e.preventDefault();lep(1)}
  else if(e.key==='PageUp'||!cs&&e.key==='ArrowLeft'){e.preventDefault();lep(-1)}
@@ -21,16 +22,12 @@ $$('.kep input').forEach(i=>i.oninput=()=>i.parentNode.style.setProperty('--x',i
 // Idővonal: ugyanaz a ház, ugyanaz a járda, hét időpontban
 const NAPOK=[['dec. 12. 17:23','Az első mentett változat','Felülnézet, színes fák, sehol egy ember.'],['dec. 12. 20:48','Három és fél óra múlva','Árnyékok, fű, felhők és az első járókelők.'],['dec. 13.','Másnap','A ház eltakarta a kutyát, hát lyukat kapott.'],['dec. 21.','Leszállt a kamera','A világ egy tacskó magasságából.'],['dec. 23.','Karácsony előtt','Két nap alatt közel ötszáz mentés.'],['dec. 26.','Az utca megtelik','Kék ég, tömött parkoló, igazibb emberek.'],['dec. 29.','Most','A 102. kiadás. Végre lombok a fejünk fölött.']]
 let nap=0
-NAPOK.forEach(([d,c],i)=>{const k=new Image();k.src=`kepek/ido-${i}.webp`;k.alt=`A séta kezdőpontja, ${d}`;$('#idokep').append(k);const b=document.createElement('button');b.textContent=['dec. 12.','este','13.','21.','23.','26.','29.'][i];b.onclick=()=>napra(i);$('#napok').append(b)})
-function napra(n){nap=n;$$('#idokep img').forEach((k,i)=>k.classList.toggle('on',i===n));$$('#napok button').forEach((b,i)=>{b.classList.toggle('volt',i<=n);b.setAttribute('aria-pressed',i===n)});const s=document.createElement('strong');s.textContent=NAPOK[n][1];$('#idoszoveg').replaceChildren(s,NAPOK[n][2])}
+NAPOK.forEach(([d,c],i)=>{const k=new Image();k.src=`kepek/ido-${i}.webp`;k.alt=`A séta kezdőpontja, ${d}`;$('#idokep').append(k);const b=document.createElement('button');b.textContent=['12.','este','13.','21.','23.','26.','29.'][i];b.onclick=()=>napra(i);$('#napok').append(b)})
+function napra(n){nap=n;$$('#idokep img').forEach((k,i)=>k.classList.toggle('on',i===n));$$('#napok button').forEach((b,i)=>{b.classList.toggle('volt',i<=n);b.setAttribute('aria-pressed',i===n)});const s=document.createElement('strong');s.textContent=NAPOK[n][0];$('#idoszoveg').replaceChildren(s,NAPOK[n][1]+'. '+NAPOK[n][2])}
 napra(0)
-// Számoló
-const ft=n=>n.toLocaleString('hu-HU')+' Ft',szamol=()=>{const a=+$('#ar').value,d=+$('#db').value;$('#arki').textContent=ft(a);$('#dbki').textContent=d+' db';$('#ossz').textContent='havi '+ft(a*d)}
-$('#ar').oninput=$('#db').oninput=szamol;szamol()
-// Térkép
-const HELY=[['Egedesign',5.5,3,'Klauzál tér 9. Innen indul a séta. Bent alá lehet írni a nagy lapot.',1],['Kádár Étkezde',-3,-9.5,'Klauzál tér 9. Meg lehet kóstolni a sóletet.',-1],['Vásárcsarnok',-23,-40,'Klauzál tér 11. Mérleg, és öt elgurult pénz.',1],['Il Mulino',-60.6,-96,'A Dob utca sarkán. Jár egy pizzahéj.',1],['A tér',-59,5,'Játszótér, kutyafuttató, kürtőskalácsos kocsi és egy óriási kőoroszlán.',1]]
-HELY.forEach(([n,x,z,t,o],i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','hely');g.setAttribute('tabindex',0);g.setAttribute('role','button');g.innerHTML=`<circle cx="${x}" cy="${z}" r="3.6"/><text x="${x+(o<0?-6:6)}" y="${z+2.2}"${o<0?' text-anchor="end"':''}>${n}</text>`;const v=()=>{$$('.hely').forEach(h=>h.classList.toggle('on',h===g));const s=document.createElement('strong');s.textContent=n+'. ';$('#helyrol').replaceChildren(s,t)};g.onclick=v;g.onkeydown=e=>{if(e.key==='Enter'){v()}};$('#helyek').append(g);if(!i)v()})
 // Záró QR
-{const c=qrcode(0,'M');c.addData(new URL('seta/muhely.html',location.href.split('#')[0]).href);c.make();$('#zaroqr').innerHTML=c.createSvgTag({cellSize:8,margin:24,scalable:true})}
-let x0=null;addEventListener('touchstart',e=>{x0=e.target.closest('input,svg,#elo')?null:e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(x0==null||innerWidth<=820)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)lep(d<0?1:-1)})
+{const c=qrcode(0,'M');c.addData('https://zkalin29-lab.github.io/belevagtam/seta/muhely.html');c.make();$('#zaroqr').innerHTML=c.createSvgTag({cellSize:8,margin:24,scalable:true})}
+let x0=null;addEventListener('touchstart',e=>{x0=e.target.closest('input,svg,#elo')?null:e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(x0==null||allo())return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)lep(d<0?1:-1)})
 dia((parseInt(location.hash.slice(1))||1)-1,false)
+
+let ora;addEventListener('pointermove',()=>{document.body.classList.add('mozog');clearTimeout(ora);ora=setTimeout(()=>document.body.classList.remove('mozog'),1800)})
